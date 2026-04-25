@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Конструктор Резюме</title>
+    
+    <!-- Подключение шрифтов Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Основные стили -->
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/templates.css">
+    
+    <!-- Библиотеки для работы с изображениями и генерации PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Боковая панель с формой редактирования -->
+        <aside class="editor-panel" id="editorPanel">
+            <div class="editor-header">
+                <h1>Конструктор Резюме</h1>
+                <button class="toggle-btn" id="toggleEditor" aria-label="Скрыть редактор">☰</button>
+            </div>
+            
+            <div class="editor-content">
+                <!-- Выбор шаблона -->
+                <section class="editor-section">
+                    <h2>Выберите шаблон</h2>
+                    <div class="template-selector">
+                        <button class="template-btn active" data-template="classic">Классический</button>
+                        <button class="template-btn" data-template="modern">Современный</button>
+                        <button class="template-btn" data-template="minimal">Минимализм</button>
+                    </div>
+                </section>
+
+                <!-- Загрузка фото -->
+                <section class="editor-section">
+                    <h2>Фотография</h2>
+                    <div class="photo-upload">
+                        <input type="file" id="photoInput" accept="image/*" hidden>
+                        <button class="upload-btn" id="uploadPhotoBtn">Загрузить фото</button>
+                        <p class="hint">Фото будет автоматически обрезано под нужный формат</p>
+                    </div>
+                </section>
+
+                <!-- Основная информация -->
+                <section class="editor-section">
+                    <h2>Основная информация</h2>
+                    <div class="form-group">
+                        <label for="firstName">Имя</label>
+                        <input type="text" id="firstName" placeholder="Иван" data-field="firstName">
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Фамилия</label>
+                        <input type="text" id="lastName" placeholder="Иванов" data-field="lastName">
+                    </div>
+                    <div class="form-group">
+                        <label for="position">Должность</label>
+                        <input type="text" id="position" placeholder="Название должности" data-field="position">
+                    </div>
+                    <div class="form-group">
+                        <label for="desiredSalary">Желаемая зарплата</label>
+                        <input type="text" id="desiredSalary" placeholder="Укажите пожелания" data-field="desiredSalary">
+                    </div>
+                </section>
+
+                <!-- Контакты и личная информация -->
+                <section class="editor-section">
+                    <h2>Контакты и личная информация</h2>
+                    <div class="form-group">
+                        <label for="citizenship">Гражданство</label>
+                        <input type="text" id="citizenship" placeholder="Гражданство" data-field="citizenship">
+                    </div>
+                    <div class="form-group">
+                        <label for="birthDate">Дата рождения</label>
+                        <input type="text" id="birthDate" placeholder="ДД.ММ.ГГГГ" data-field="birthDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="city">Город</label>
+                        <input type="text" id="city" placeholder="Город проживания" data-field="city">
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Телефон</label>
+                        <input type="tel" id="phone" placeholder="+7 (XXX) XXX-XX-XX" data-field="phone">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">E-mail</label>
+                        <input type="email" id="email" placeholder="name.surname@example.com" data-field="email">
+                    </div>
+                    <div class="form-group">
+                        <label for="vk">VK</label>
+                        <input type="text" id="vk" placeholder="@username или ссылка" data-field="vk">
+                    </div>
+                    <div class="form-group">
+                        <label for="telegram">Telegram</label>
+                        <input type="text" id="telegram" placeholder="@username" data-field="telegram">
+                    </div>
+                    <div class="form-group">
+                        <label for="portfolio">Портфолио</label>
+                        <input type="url" id="portfolio" placeholder="https://..." data-field="portfolio">
+                    </div>
+                </section>
+
+                <!-- Обо мне -->
+                <section class="editor-section">
+                    <h2>Обо мне</h2>
+                    <div class="form-group">
+                        <textarea id="aboutMe" rows="4" placeholder="2-5 предложений о себе, мотивация и тип карьеры" data-field="aboutMe"></textarea>
+                    </div>
+                </section>
+
+                <!-- Навыки -->
+                <section class="editor-section">
+                    <h2>Hard Skills</h2>
+                    <div class="form-group">
+                        <textarea id="hardSkills" rows="5" placeholder="• MS Office&#10;• Python&#10;• Power BI" data-field="hardSkills"></textarea>
+                        <p class="hint">Каждый навык с новой строки, начиная с •</p>
+                    </div>
+                </section>
+
+                <section class="editor-section">
+                    <h2>Soft Skills</h2>
+                    <div class="form-group">
+                        <textarea id="softSkills" rows="4" placeholder="• Тайм-менеджмент&#10;• Деловые коммуникации" data-field="softSkills"></textarea>
+                        <p class="hint">Каждый навык с новой строки, начиная с •</p>
+                    </div>
+                </section>
+
+                <section class="editor-section">
+                    <h2>Языки</h2>
+                    <div class="form-group">
+                        <textarea id="languages" rows="3" placeholder="Английский (B1)" data-field="languages"></textarea>
+                    </div>
+                </section>
+
+                <!-- Опыт работы -->
+                <section class="editor-section">
+                    <h2>Опыт работы</h2>
+                    <div id="workExperienceContainer"></div>
+                    <button class="add-btn" id="addWorkExperience">+ Добавить место работы</button>
+                </section>
+
+                <!-- Образование -->
+                <section class="editor-section">
+                    <h2>Образование</h2>
+                    <div id="educationContainer"></div>
+                    <button class="add-btn" id="addEducation">+ Добавить образование</button>
+                </section>
+
+                <!-- Дополнительное образование -->
+                <section class="editor-section">
+                    <h2>Дополнительное образование</h2>
+                    <div id="additionalEducationContainer"></div>
+                    <button class="add-btn" id="addAdditionalEducation">+ Добавить курс</button>
+                </section>
+
+                <!-- Достижения -->
+                <section class="editor-section">
+                    <h2>Достижения</h2>
+                    <div class="form-group">
+                        <textarea id="achievements" rows="4" placeholder="• Самое значимое достижение" data-field="achievements"></textarea>
+                    </div>
+                </section>
+
+                <!-- Проектный опыт -->
+                <section class="editor-section">
+                    <h2>Проектный опыт</h2>
+                    <div id="projectExperienceContainer"></div>
+                    <button class="add-btn" id="addProjectExperience">+ Добавить проект</button>
+                </section>
+
+                <!-- Волонтерство -->
+                <section class="editor-section">
+                    <h2>Волонтерство</h2>
+                    <div id="volunteeringContainer"></div>
+                    <button class="add-btn" id="addVolunteering">+ Добавить волонтерство</button>
+                </section>
+
+                <!-- Статьи -->
+                <section class="editor-section">
+                    <h2>Опубликованные статьи</h2>
+                    <div id="publicationsContainer"></div>
+                    <button class="add-btn" id="addPublication">+ Добавить статью</button>
+                </section>
+
+                <!-- Хобби -->
+                <section class="editor-section">
+                    <h2>Хобби</h2>
+                    <div class="form-group">
+                        <textarea id="hobbies" rows="3" placeholder="• Ваше хобби" data-field="hobbies"></textarea>
+                    </div>
+                </section>
+
+                <!-- Действия -->
+                <section class="editor-section actions-section">
+                    <button class="save-draft-btn" id="saveDraft">Сохранить черновик</button>
+                    <button class="load-draft-btn" id="loadDraft">Загрузить черновик</button>
+                    <button class="export-pdf-btn" id="exportPdf">Скачать PDF</button>
+                </section>
+            </div>
+        </aside>
+
+        <!-- Основная область предпросмотра -->
+        <main class="preview-area">
+            <button class="mobile-toggle" id="mobileToggle">Редактировать</button>
+            
+            <div class="resume-wrapper">
+                <!-- Контейнер резюме для генерации PDF -->
+                <div id="resumeContent" class="resume-template classic">
+                    <!-- Содержимое резюме будет рендериться здесь через JavaScript -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Модальное окно для обрезки фото -->
+    <div class="modal" id="cropModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Обрезка фотографии</h3>
+                <button class="close-btn" id="closeCropModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="crop-container">
+                    <img id="imageToCrop" src="" alt="Изображение для обрезки">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="cancel-btn" id="cancelCrop">Отмена</button>
+                <button class="apply-btn" id="applyCrop">Применить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Шаблоны для динамических элементов -->
+    <template id="workExperienceTemplate">
+        <div class="dynamic-item work-experience-item">
+            <div class="item-header">
+                <h4>Место работы</h4>
+                <button class="remove-btn">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Должность</label>
+                <input type="text" class="position" placeholder="Название вакансии">
+            </div>
+            <div class="form-group">
+                <label>Организация</label>
+                <input type="text" class="company" placeholder="Название компании">
+            </div>
+            <div class="form-group">
+                <label>Период работы</label>
+                <input type="text" class="period" placeholder="месяц год начала - месяц год окончания">
+            </div>
+            <div class="form-group">
+                <label>Общий стаж</label>
+                <input type="text" class="duration" placeholder="X лет Y месяцев">
+            </div>
+            <div class="form-group">
+                <label>Обязанности и достижения</label>
+                <textarea class="description" rows="4" placeholder="• Описание обязанностей&#10;• Достижения в цифрах"></textarea>
+            </div>
+        </div>
+    </template>
+
+    <template id="educationTemplate">
+        <div class="dynamic-item education-item">
+            <div class="item-header">
+                <h4>Образование</h4>
+                <button class="remove-btn">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Название вуза</label>
+                <input type="text" class="institution" placeholder="Название университета">
+            </div>
+            <div class="form-group">
+                <label>Период обучения</label>
+                <input type="text" class="period" placeholder="ГОД НАЧАЛА – ГОД ОКОНЧАНИЯ">
+            </div>
+            <div class="form-group">
+                <label>Программа</label>
+                <textarea class="program" rows="2" placeholder="Название программы, курс, форма обучения"></textarea>
+            </div>
+        </div>
+    </template>
+
+    <template id="additionalEducationTemplate">
+        <div class="dynamic-item additional-education-item">
+            <div class="item-header">
+                <h4>Дополнительное образование</h4>
+                <button class="remove-btn">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Организация</label>
+                <input type="text" class="organization" placeholder="Организация-автор курса">
+            </div>
+            <div class="form-group">
+                <label>Период обучения</label>
+                <input type="text" class="period" placeholder="ГОД И ПЕРИОД">
+            </div>
+            <div class="form-group">
+                <label>Название курса</label>
+                <input type="text" class="courseName" placeholder="Название онлайн-курса">
+            </div>
+            <div class="form-group">
+                <label>Навыки</label>
+                <textarea class="skills" rows="2" placeholder="Полученные навыки"></textarea>
+            </div>
+        </div>
+    </template>
+
+    <template id="projectExperienceTemplate">
+        <div class="dynamic-item project-experience-item">
+            <div class="item-header">
+                <h4>Проект</h4>
+                <button class="remove-btn">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Название проекта</label>
+                <input type="text" class="projectName" placeholder="Название проекта">
+            </div>
+            <div class="form-group">
+                <label>Организация</label>
+                <input type="text" class="organization" placeholder="В какой организации">
+            </div>
+            <div class="form-group">
+                <label>Период</label>
+                <input type="text" class="period" placeholder="месяц год начала - месяц год окончания">
+            </div>
+            <div class="form-group">
+                <label>Описание</label>
+                <textarea class="description" rows="3" placeholder="Описание проекта"></textarea>
+            </div>
+        </div>
+    </template>
+
+    <template id="volunteeringTemplate">
+        <div class="dynamic-item volunteering-item">
+            <div class="item-header">
+                <h4>Волонтерство</h4>
+                <button class="remove-btn">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Организация</label>
+                <input type="text" class="organization" placeholder="В какой организации">
+            </div>
+            <div class="form-group">
+                <label>Период</label>
+                <input type="text" class="period" placeholder="месяц год">
+            </div>
+            <div class="form-group">
+                <label>Деятельность</label>
+                <textarea class="description" rows="2" placeholder="Что делали"></textarea>
+            </div>
+        </div>
+    </template>
+
+    <template id="publicationTemplate">
+        <div class="dynamic-item publication-item">
+            <div class="item-header">
+                <h4>Статья</h4>
+                <button class="remove-btn">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Название статьи</label>
+                <input type="text" class="title" placeholder="Название статьи">
+            </div>
+            <div class="form-group">
+                <label>Дата публикации</label>
+                <input type="text" class="date" placeholder="месяц год публикации">
+            </div>
+            <div class="form-group">
+                <label>Где опубликована</label>
+                <input type="text" class="publisher" placeholder="Издание, сайт">
+            </div>
+            <div class="form-group">
+                <label>Дополнительная информация</label>
+                <textarea class="info" rows="2" placeholder="Дополнительная информация"></textarea>
+            </div>
+        </div>
+    </template>
+
+    <!-- Основной скрипт приложения -->
+    <script src="js/app.js"></script>
+</body>
+</html>
